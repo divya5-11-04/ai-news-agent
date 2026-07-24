@@ -1,0 +1,350 @@
+.app {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 24px 96px;
+}
+
+/* ---------- Header ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 48px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.brand span {
+  color: var(--wire);
+}
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.live-dot-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 0 rgba(245, 166, 35, 0.6);
+  animation: pulse 2.2s ease-out infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 166, 35, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(245, 166, 35, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 166, 35, 0);
+  }
+}
+
+.cache-badge {
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 3px 10px;
+}
+
+.cache-badge.is-cached {
+  color: var(--wire);
+  border-color: var(--wire-dim);
+}
+
+.cache-badge.is-fresh {
+  color: var(--signal);
+  border-color: var(--signal-dim);
+}
+
+/* ---------- Topic input (the hero) ---------- */
+.query-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+.query-form {
+  display: flex;
+  gap: 10px;
+}
+
+.query-input {
+  flex: 1;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 20px;
+  padding: 16px 18px;
+  transition: border-color 0.15s ease;
+}
+
+.query-input::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.query-input:focus {
+  border-color: var(--wire);
+}
+
+.query-submit {
+  background: var(--signal);
+  color: #221705;
+  border: none;
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  padding: 0 26px;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.query-submit:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.query-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.query-submit:disabled {
+  background: var(--panel-2);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.chip {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 100px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--wire);
+  color: var(--text);
+}
+
+/* ---------- States: loading / error / empty ---------- */
+.state-panel {
+  margin-top: 40px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.state-panel.is-error {
+  border-color: rgba(226, 104, 90, 0.4);
+  color: var(--danger);
+}
+
+/* ---------- Digest ---------- */
+.digest {
+  margin-top: 44px;
+}
+
+.digest-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--wire);
+  margin: 0 0 6px;
+}
+
+.digest-topic {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.digest-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+
+.summary {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+  margin: 0 0 32px;
+}
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.key-points {
+  list-style: none;
+  margin: 0 0 36px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.key-point {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  line-height: 1.5;
+}
+
+.key-point-arrow {
+  color: var(--wire);
+  flex-shrink: 0;
+}
+
+/* Citation chips - the signature element. Each one is a live pointer from a
+   claim to the exact source card that backs it. */
+.citation-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 4px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  border: 1px solid var(--wire-dim);
+  color: var(--wire);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  vertical-align: 2px;
+}
+
+.citation-chip:hover,
+.citation-chip.is-highlighted {
+  background: var(--wire);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+/* ---------- Sources ---------- */
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.source-card {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.source-card:hover,
+.source-card.is-highlighted {
+  border-color: var(--wire-dim);
+  background: var(--panel-2);
+}
+
+.source-index {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--wire);
+  flex-shrink: 0;
+  width: 20px;
+}
+
+.source-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.source-title {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 0 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 560px) {
+  .app {
+    padding: 28px 16px 72px;
+  }
+
+  .query-form {
+    flex-direction: column;
+  }
+
+  .query-submit {
+    padding: 14px;
+  }
+
+  .digest-topic {
+    font-size: 22px;
+  }
+}
