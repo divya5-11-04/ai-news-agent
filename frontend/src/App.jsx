@@ -10,11 +10,11 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  async function handleSubmit(topic) {
+  async function handleSubmit(topic, language = "English") {
     setIsLoading(true);
     setError(null);
     try {
-      const result = await fetchNewsDigest(topic);
+      const result = await fetchNewsDigest(topic, language);
       setDigest(result);
     } catch (err) {
       setError(err.message || "Something went wrong reaching the agent.");
