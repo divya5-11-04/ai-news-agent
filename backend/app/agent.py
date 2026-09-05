@@ -60,8 +60,13 @@ async def run_news_agent(topic: str, language: str | None = None) -> dict:
     # narrow ambiguous topics ("apple" -> "Apple Inc" vs the fruit) instead of
     # us guessing at request time.
     #
+    # NOTE: this uses client.aio.models.generate_content (the SDK's native
+    # async interface), not client.models.generate_content. The sync method
+    # blocks the event loop for the full round-trip of every LLM call, which
+    # under FastAPI means one slow Gemini response stalls every other
+    # in-flight request on the same worker. The async client avoids that.
     language_hint = f" Respond in {language}." if language else ""
-    routing = client.models.generate_content(
+    routing = await client.aio.models.generate_content(
         model=settings.gemini_model,
         contents=f"Find current news about: {topic}{language_hint}",
         config=types.GenerateContentConfig(
@@ -89,7 +94,7 @@ async def run_news_agent(topic: str, language: str | None = None) -> dict:
         f"[{i}] {a['title']} — {a['source']} ({a['published_at'] or 'undated'}): {a['snippet']}"
         for i, a in enumerate(articles)
     )
-    synthesis = client.models.generate_content(
+    synthesis = await client.aio.models.generate_content(
         model=settings.gemini_model,
         contents=(
             f"{SYNTHESIS_INSTRUCTIONS}\n\n"

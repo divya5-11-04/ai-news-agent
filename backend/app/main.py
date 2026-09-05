@@ -1,8 +1,12 @@
 """FastAPI app: one real endpoint, a health check, and CORS for the frontend."""
 from datetime import datetime, timezone
-from fastapi.responses import RedirectResponse
-from fastapi import FastAPI, HTTPException
+
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 
 from .agent import run_news_agent
 from .cache import NewsCache
@@ -22,6 +26,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Rate limiting: /api/news triggers paid-adjacent Gemini + Tavily calls on a
+# cache miss, so it's the one endpoint that needs a ceiling on abuse - without
+# this, anyone can script requests for novel topics and burn through the
+# Gemini/Tavily free-tier quota (or a paid bill) in minutes. Keyed by client
+# IP; swap for a user/API-key identity if auth is ever added.
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
 cache = NewsCache(settings.cache_db_path, settings.cache_ttl_hours)
 
 @app.get("/", include_in_schema=False)
@@ -33,7 +46,8 @@ def health() -> dict:
 
 
 @app.post("/api/news", response_model=NewsDigest)
-async def get_news(req: NewsRequest) -> NewsDigest:
+@limiter.limit("10/minute")
+async def get_news(request: Request, req: NewsRequest) -> NewsDigest:
     topic = req.topic.strip()
 
     cached = cache.get(topic)

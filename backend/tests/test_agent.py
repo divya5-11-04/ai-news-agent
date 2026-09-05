@@ -17,7 +17,7 @@ async def test_no_articles_returns_an_honest_empty_result():
         mock_call.args = {"query": "obscure topic"}
         mock_routing_response = MagicMock()
         mock_routing_response.function_calls = [mock_call]
-        mock_client.models.generate_content.return_value = mock_routing_response
+        mock_client.aio.models.generate_content = AsyncMock(return_value=mock_routing_response)
 
         result = await run_news_agent("an extremely obscure topic")
 
@@ -49,10 +49,9 @@ async def test_summary_only_includes_cited_source_indices():
             '"key_points": [{"text": "Point from A", "source_indices": [0]}]}'
         )
 
-        mock_client.models.generate_content.side_effect = [
-            mock_routing_response,
-            mock_synthesis_response,
-        ]
+        mock_client.aio.models.generate_content = AsyncMock(
+            side_effect=[mock_routing_response, mock_synthesis_response]
+        )
 
         result = await run_news_agent("topic")
 
@@ -82,12 +81,11 @@ async def test_punjabi_language_is_used_in_model_prompt():
         mock_synthesis_response = MagicMock()
         mock_synthesis_response.text = '{"summary": "ਸਾਰ", "key_points": []}'
 
-        mock_client.models.generate_content.side_effect = [
-            mock_routing_response,
-            mock_synthesis_response,
-        ]
+        mock_client.aio.models.generate_content = AsyncMock(
+            side_effect=[mock_routing_response, mock_synthesis_response]
+        )
 
         await run_news_agent("topic", language="Punjabi")
 
-        prompts = [call.kwargs["contents"] for call in mock_client.models.generate_content.call_args_list]
+        prompts = [call.kwargs["contents"] for call in mock_client.aio.models.generate_content.call_args_list]
         assert any("Punjabi" in prompt for prompt in prompts)
