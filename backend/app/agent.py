@@ -5,12 +5,15 @@ first decides *how* to search, the second only gets to make claims it can
 trace back to a specific retrieved article.
 """
 import json
+import logging
 
 from google import genai
 from google.genai import types
 
 from .config import settings
 from .tools import search_news
+
+logger = logging.getLogger(__name__)
 
 SEARCH_NEWS_TOOL = types.Tool(
     function_declarations=[
@@ -103,32 +106,51 @@ async def run_news_agent(topic: str, language: str | None = None) -> dict:
         ),
     )
 
-    raw = synthesis.text.strip()
+    raw = (synthesis.text or "").strip()
     if raw.startswith("```"):
         raw = raw.strip("`")
         raw = raw[4:] if raw.lower().startswith("json") else raw
-    parsed = json.loads(raw)
-    raw_points = parsed.get("key_points", [])
-
-    # Only sources actually cited by a key point make it into the response -
-    # an uncited "source" isn't grounding anything. Indices are then remapped
-    # to 1-based positions in that filtered list, which is what the UI shows.
-    used = sorted({i for kp in raw_points for i in kp.get("source_indices", [])})
-    if not used:
-        used = list(range(len(articles)))
-    sources = [articles[i] for i in used if 0 <= i < len(articles)]
-    remap = {orig: pos for pos, orig in enumerate(used, start=1)}
-
-    key_points = [
-        {
-            "text": kp.get("text", ""),
-            "source_indices": sorted({remap[i] for i in kp.get("source_indices", []) if i in remap}),
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        logger.warning("Synthesis returned invalid JSON for topic %r", topic)
+        return {
+            "summary": "Articles were found, but a grounded summary couldn't be produced this time. Please try again.",
+            "key_points": [],
+            "sources": [],
         }
-        for kp in raw_points
+
+    # Grounding filter. A key point survives only if it cites at least one
+    # article that was actually retrieved (indices must be in range - a
+    # hallucinated index grounds nothing). Uncited claims are dropped here,
+    # in code, rather than trusting the prompt to have prevented them.
+    n = len(articles)
+    grounded = []
+    for kp in parsed.get("key_points", []):
+        valid = sorted({i for i in kp.get("source_indices", []) if isinstance(i, int) and 0 <= i < n})
+        if valid and kp.get("text", "").strip():
+            grounded.append({"text": kp["text"], "source_indices": valid})
+    dropped = len(parsed.get("key_points", [])) - len(grounded)
+    if dropped:
+        logger.info("Dropped %d uncited key point(s) for topic %r", dropped, topic)
+
+    # Only sources actually cited by a surviving key point make it into the
+    # response. Indices are remapped to 1-based positions in that filtered
+    # list, which is what the UI shows.
+    used = sorted({i for kp in grounded for i in kp["source_indices"]})
+    sources = [articles[i] for i in used]
+    remap = {orig: pos for pos, orig in enumerate(used, start=1)}
+    key_points = [
+        {"text": kp["text"], "source_indices": [remap[i] for i in kp["source_indices"]]}
+        for kp in grounded
     ]
 
+    summary = parsed.get("summary", "")
+    if not key_points:
+        summary = "The retrieved articles didn't support any claim that could be tied to a source, so nothing is reported."
+
     return {
-        "summary": parsed["summary"],
+        "summary": summary,
         "key_points": key_points,
         "sources": sources,
     }

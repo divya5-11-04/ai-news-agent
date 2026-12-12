@@ -89,3 +89,65 @@ async def test_punjabi_language_is_used_in_model_prompt():
 
         prompts = [call.kwargs["contents"] for call in mock_client.aio.models.generate_content.call_args_list]
         assert any("Punjabi" in prompt for prompt in prompts)
+
+
+def _mock_agent(mock_client_cls, synthesis_text):
+    mock_client = MagicMock()
+    mock_client_cls.return_value = mock_client
+    mock_call = MagicMock()
+    mock_call.args = {"query": "topic"}
+    routing = MagicMock()
+    routing.function_calls = [mock_call]
+    synthesis = MagicMock()
+    synthesis.text = synthesis_text
+    mock_client.aio.models.generate_content = AsyncMock(side_effect=[routing, synthesis])
+
+
+TWO_ARTICLES = [
+    {"title": "A", "url": "https://a.com", "source": "a.com", "published_at": "2026-08-01", "snippet": "..."},
+    {"title": "B", "url": "https://b.com", "source": "b.com", "published_at": "2026-08-02", "snippet": "..."},
+]
+
+
+@pytest.mark.asyncio
+async def test_uncited_and_out_of_range_claims_are_dropped():
+    with patch("app.agent.search_news", new=AsyncMock(return_value=TWO_ARTICLES)), patch(
+        "app.agent.genai.Client"
+    ) as cls:
+        _mock_agent(cls, (
+            '{"summary": "s", "key_points": ['
+            '{"text": "Grounded in B", "source_indices": [1]},'
+            '{"text": "No citation at all", "source_indices": []},'
+            '{"text": "Missing field"},'
+            '{"text": "Hallucinated index", "source_indices": [7]}]}'
+        ))
+        result = await run_news_agent("topic")
+
+    assert [kp["text"] for kp in result["key_points"]] == ["Grounded in B"]
+    assert result["key_points"][0]["source_indices"] == [1]
+    assert [s["title"] for s in result["sources"]] == ["B"]
+
+
+@pytest.mark.asyncio
+async def test_all_claims_uncited_returns_nothing_rather_than_ungrounded_text():
+    with patch("app.agent.search_news", new=AsyncMock(return_value=TWO_ARTICLES)), patch(
+        "app.agent.genai.Client"
+    ) as cls:
+        _mock_agent(cls, '{"summary": "made up", "key_points": [{"text": "x", "source_indices": []}]}')
+        result = await run_news_agent("topic")
+
+    assert result["key_points"] == []
+    assert result["sources"] == []
+    assert "made up" not in result["summary"]
+
+
+@pytest.mark.asyncio
+async def test_malformed_model_json_returns_honest_message_not_a_crash():
+    with patch("app.agent.search_news", new=AsyncMock(return_value=TWO_ARTICLES)), patch(
+        "app.agent.genai.Client"
+    ) as cls:
+        _mock_agent(cls, "Sure! Here is your summary: {not json")
+        result = await run_news_agent("topic")
+
+    assert result["key_points"] == [] and result["sources"] == []
+    assert "couldn't be produced" in result["summary"]
