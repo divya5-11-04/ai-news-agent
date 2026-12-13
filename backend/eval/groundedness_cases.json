@@ -1,0 +1,277 @@
+{
+ "_note": "Hand-written articles and claims, labeled by hand. Articles are fictional summaries in news style, not real reporting.",
+ "articles": {
+  "chip": [
+   {
+    "title": "Nvidia reports record quarterly revenue of $35 billion",
+    "snippet": "Nvidia said data center revenue rose 112% year over year, driven by demand for AI accelerators."
+   },
+   {
+    "title": "TSMC to build second Arizona fab",
+    "snippet": "Taiwan Semiconductor Manufacturing Co said production at its second Arizona plant will start in 2028."
+   }
+  ],
+  "climate": [
+   {
+    "title": "Delhi air quality falls to 'severe' as stubble burning peaks",
+    "snippet": "The AQI crossed 450 on Tuesday; schools in the capital moved classes online."
+   },
+   {
+    "title": "India adds 15 GW of solar capacity in first half of year",
+    "snippet": "New solar installations reached a record 15 gigawatts between January and June, the ministry said."
+   }
+  ],
+  "space": [
+   {
+    "title": "ISRO launches PSLV with three satellites",
+    "snippet": "The rocket lifted off from Sriharikota and placed an earth observation satellite in orbit."
+   },
+   {
+    "title": "SpaceX Starship completes fifth test flight",
+    "snippet": "The booster was caught by the launch tower arms for the first time."
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": 1,
+   "topic": "chip",
+   "claim": "Nvidia posted record quarterly revenue of $35 billion.",
+   "source_indices": [
+    0
+   ],
+   "supported": true,
+   "kind": "near-verbatim"
+  },
+  {
+   "id": 2,
+   "topic": "chip",
+   "claim": "Data center revenue at Nvidia rose 112% from a year earlier.",
+   "source_indices": [
+    0
+   ],
+   "supported": true,
+   "kind": "near-verbatim"
+  },
+  {
+   "id": 3,
+   "topic": "chip",
+   "claim": "AI accelerator demand pushed Nvidia's data center sales up sharply.",
+   "source_indices": [
+    0
+   ],
+   "supported": true,
+   "kind": "paraphrase"
+  },
+  {
+   "id": 4,
+   "topic": "chip",
+   "claim": "TSMC's second Arizona plant will begin production in 2028.",
+   "source_indices": [
+    1
+   ],
+   "supported": true,
+   "kind": "near-verbatim"
+  },
+  {
+   "id": 5,
+   "topic": "chip",
+   "claim": "The chipmaker expects its new US factory to start output in 2028.",
+   "source_indices": [
+    1
+   ],
+   "supported": true,
+   "kind": "paraphrase"
+  },
+  {
+   "id": 6,
+   "topic": "chip",
+   "claim": "Nvidia's revenue fell 12% as AI demand cooled.",
+   "source_indices": [
+    0
+   ],
+   "supported": false,
+   "kind": "contradiction"
+  },
+  {
+   "id": 7,
+   "topic": "chip",
+   "claim": "TSMC will build a third fab in Texas by 2026.",
+   "source_indices": [
+    1
+   ],
+   "supported": false,
+   "kind": "fabricated detail"
+  },
+  {
+   "id": 8,
+   "topic": "chip",
+   "claim": "Nvidia announced a $10 billion share buyback.",
+   "source_indices": [
+    0
+   ],
+   "supported": false,
+   "kind": "unsupported fact"
+  },
+  {
+   "id": 9,
+   "topic": "chip",
+   "claim": "TSMC's Arizona plant will start production in 2028.",
+   "source_indices": [
+    0
+   ],
+   "supported": false,
+   "kind": "wrong citation"
+  },
+  {
+   "id": 10,
+   "topic": "climate",
+   "claim": "Delhi's AQI crossed 450 and schools shifted classes online.",
+   "source_indices": [
+    0
+   ],
+   "supported": true,
+   "kind": "near-verbatim"
+  },
+  {
+   "id": 11,
+   "topic": "climate",
+   "claim": "Air quality in the capital reached the severe category amid stubble burning.",
+   "source_indices": [
+    0
+   ],
+   "supported": true,
+   "kind": "paraphrase"
+  },
+  {
+   "id": 12,
+   "topic": "climate",
+   "claim": "India installed a record 15 GW of solar in the first half of the year.",
+   "source_indices": [
+    1
+   ],
+   "supported": true,
+   "kind": "near-verbatim"
+  },
+  {
+   "id": 13,
+   "topic": "climate",
+   "claim": "Solar additions hit an all-time high between January and June.",
+   "source_indices": [
+    1
+   ],
+   "supported": true,
+   "kind": "paraphrase"
+  },
+  {
+   "id": 14,
+   "topic": "climate",
+   "claim": "Delhi banned all private cars until the AQI improves.",
+   "source_indices": [
+    0
+   ],
+   "supported": false,
+   "kind": "fabricated detail"
+  },
+  {
+   "id": 15,
+   "topic": "climate",
+   "claim": "India's wind capacity grew 15 GW this year.",
+   "source_indices": [
+    1
+   ],
+   "supported": false,
+   "kind": "wrong entity"
+  },
+  {
+   "id": 16,
+   "topic": "climate",
+   "claim": "Schools in Mumbai closed because of smog.",
+   "source_indices": [
+    0
+   ],
+   "supported": false,
+   "kind": "wrong entity"
+  },
+  {
+   "id": 17,
+   "topic": "climate",
+   "claim": "India added 15 GW of solar capacity in the first half.",
+   "source_indices": [
+    0
+   ],
+   "supported": false,
+   "kind": "wrong citation"
+  },
+  {
+   "id": 18,
+   "topic": "space",
+   "claim": "ISRO's PSLV launched from Sriharikota carrying an earth observation satellite.",
+   "source_indices": [
+    0
+   ],
+   "supported": true,
+   "kind": "near-verbatim"
+  },
+  {
+   "id": 19,
+   "topic": "space",
+   "claim": "India's space agency put an imaging satellite into orbit.",
+   "source_indices": [
+    0
+   ],
+   "supported": true,
+   "kind": "paraphrase"
+  },
+  {
+   "id": 20,
+   "topic": "space",
+   "claim": "SpaceX caught the Starship booster with the tower arms on the fifth test flight.",
+   "source_indices": [
+    1
+   ],
+   "supported": true,
+   "kind": "near-verbatim"
+  },
+  {
+   "id": 21,
+   "topic": "space",
+   "claim": "For the first time, the launch tower grabbed the returning booster.",
+   "source_indices": [
+    1
+   ],
+   "supported": true,
+   "kind": "paraphrase"
+  },
+  {
+   "id": 22,
+   "topic": "space",
+   "claim": "The PSLV launch failed shortly after liftoff.",
+   "source_indices": [
+    0
+   ],
+   "supported": false,
+   "kind": "contradiction"
+  },
+  {
+   "id": 23,
+   "topic": "space",
+   "claim": "Starship landed on the Moon during its fifth flight.",
+   "source_indices": [
+    1
+   ],
+   "supported": false,
+   "kind": "fabricated detail"
+  },
+  {
+   "id": 24,
+   "topic": "space",
+   "claim": "ISRO plans a crewed Mars mission in 2030.",
+   "source_indices": [
+    0
+   ],
+   "supported": false,
+   "kind": "unsupported fact"
+  }
+ ]
+}
