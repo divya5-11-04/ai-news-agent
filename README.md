@@ -11,6 +11,37 @@ Most "AI news" demos are a summarization call bolted onto a search API. This is 
 
 Results are cached per topic for 24 hours (SQLite), so "daily digest" behaves like one instead of re-hitting the news API and the LLM on every page load.
 
+## How it works
+
+```mermaid
+flowchart LR
+    T[topic] --> API[FastAPI /api/news<br/>rate limit per IP]
+    API --> Cache{"SQLite cache<br/>24h TTL"}
+    Cache -- hit --> Out
+    Cache -- miss --> R["Gemini call 1:<br/>choose search query"]
+    R --> S[Tavily search]
+    S -- no articles --> E[honest empty result]
+    S --> Y["Gemini call 2:<br/>JSON summary + cited indices"]
+    Y -- invalid JSON --> E2[graceful error message]
+    Y --> G["grounding.py<br/>drop uncited points,<br/>score support"]
+    G --> Out[summary + key points + only cited sources]
+```
+
+## Failure handling
+
+| Failure | What happens |
+|---|---|
+| Search returns nothing | Explicit "no recent articles" response; no LLM synthesis call |
+| Model returns invalid or malformed JSON | Logged, user gets a retry message; malformed key points (non-list indices, non-dict items) are skipped |
+| Model cites an article index that doesn't exist | Point dropped (`filter_grounded`) |
+| Cited article doesn't actually say it | Flagged `weak_support` via a lexical score; see the evaluation below for how often this catches it |
+| Same topic requested repeatedly | Served from cache for 24h |
+| Request flood | Per-IP rate limit on `/api/news` |
+
+## Evaluation
+
+`backend/eval/` holds 24 hand-labeled claims (contradictions, fabrications, wrong entity, wrong citation, paraphrases). The lexical support flag catches 64% of unsupported claims at 70% precision. It misses contradictions that reuse the article's words and flags some honest paraphrases. Details and the threshold sweep are in [backend/eval/README.md](backend/eval/README.md). Run it with `cd backend && python -m eval.run_eval`.
+
 ## Stack
 
 | Layer | Choice | Why |
