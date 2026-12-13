@@ -11,6 +11,7 @@ from google import genai
 from google.genai import types
 
 from .config import settings
+from .grounding import filter_grounded
 from .tools import search_news
 
 logger = logging.getLogger(__name__)
@@ -120,19 +121,17 @@ async def run_news_agent(topic: str, language: str | None = None) -> dict:
             "sources": [],
         }
 
-    # Grounding filter. A key point survives only if it cites at least one
-    # article that was actually retrieved (indices must be in range - a
-    # hallucinated index grounds nothing). Uncited claims are dropped here,
-    # in code, rather than trusting the prompt to have prevented them.
-    n = len(articles)
-    grounded = []
-    for kp in parsed.get("key_points", []):
-        valid = sorted({i for i in kp.get("source_indices", []) if isinstance(i, int) and 0 <= i < n})
-        if valid and kp.get("text", "").strip():
-            grounded.append({"text": kp["text"], "source_indices": valid})
-    dropped = len(parsed.get("key_points", [])) - len(grounded)
+    # Grounding filter (app/grounding.py). A key point survives only if it
+    # cites at least one article that was actually retrieved; uncited claims
+    # are dropped in code rather than trusting the prompt. Surviving points
+    # also carry a lexical support score so weakly supported claims are
+    # visible instead of silently trusted.
+    grounded, dropped = filter_grounded(parsed.get("key_points", []) if isinstance(parsed, dict) else [], articles)
     if dropped:
         logger.info("Dropped %d uncited key point(s) for topic %r", dropped, topic)
+    weak = sum(kp["weak_support"] for kp in grounded)
+    if weak:
+        logger.info("%d key point(s) weakly supported by cited text for topic %r", weak, topic)
 
     # Only sources actually cited by a surviving key point make it into the
     # response. Indices are remapped to 1-based positions in that filtered
@@ -141,11 +140,16 @@ async def run_news_agent(topic: str, language: str | None = None) -> dict:
     sources = [articles[i] for i in used]
     remap = {orig: pos for pos, orig in enumerate(used, start=1)}
     key_points = [
-        {"text": kp["text"], "source_indices": [remap[i] for i in kp["source_indices"]]}
+        {
+            "text": kp["text"],
+            "source_indices": [remap[i] for i in kp["source_indices"]],
+            "support": kp["support"],
+            "weak_support": kp["weak_support"],
+        }
         for kp in grounded
     ]
 
-    summary = parsed.get("summary", "")
+    summary = parsed.get("summary", "") if isinstance(parsed, dict) else ""
     if not key_points:
         summary = "The retrieved articles didn't support any claim that could be tied to a source, so nothing is reported."
 

@@ -19,6 +19,8 @@ class Source(BaseModel):
 class KeyPoint(BaseModel):
     text: str
     source_indices: list[int] = []
+    support: float | None = None  # lexical overlap with cited articles, 0..1
+    weak_support: bool = False
 
 
 class NewsDigest(BaseModel):
