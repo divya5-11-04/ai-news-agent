@@ -2,6 +2,10 @@
 
 Give it any topic. It searches for current news, reads what comes back, and writes a summary where every claim is tied to a specific, clickable source. No hardcoded topic list, no scraping — an LLM that decides how to search and refuses to state anything it can't ground in a retrieved article.
 
+![Demo: asking the live deployment about a topic and getting a cited summary](docs/media/demo.gif)
+
+*Recorded on the [live deployment](https://ai-news-agent-kappa.vercel.app), December 2026.*
+
 ## Why this exists
 
 Most "AI news" demos are a summarization call bolted onto a search API. This is built as an actual two-step agent:
